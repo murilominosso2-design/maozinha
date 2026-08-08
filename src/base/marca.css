@@ -1,0 +1,551 @@
+/* ═════════════════════════════════════════════════════════════════════════════
+   A MARCA — o que vem das referências dele e não se negocia.
+
+   Amarelo é o lado do cliente, azul-marinho é o lado do prestador. Essa é a
+   decisão de design mais importante do produto e já estava tomada nas três
+   telas que ele trouxe: a cor diz de que lado você está antes de você ler
+   qualquer palavra.
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --amarelo: #ffc107;
+  --amarelo-claro: #ffe082;
+  --amarelo-fundo: #fffaf0;
+  --marinho: #0f2d52;
+  --marinho-claro: #1d4272;
+  --marinho-fundo: #0b2242;
+
+  --creme: #faf7f2;
+  --branco: #ffffff;
+  --tinta: #16202e;
+  --tinta-media: #5b6878;
+  --tinta-fraca: #93a0b0;
+  --linha: #e8eaee;
+
+  --verde: #17a34a;
+  --vermelho: #e0413c;
+  --estrela: #f2a900;
+
+  --raio: 16px;
+  --raio-g: 22px;
+  --sombra: 0 2px 10px rgb(15 45 82 / 0.06);
+  --sombra-alta: 0 8px 28px rgb(15 45 82 / 0.14);
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* A área segura do iPhone. Sem isto a barra de abas fica embaixo do risco
+     do gesto de voltar pra casa, e o último item vira inalcançável. */
+  --seguro-baixo: env(safe-area-inset-bottom, 0px);
+  --seguro-cima: env(safe-area-inset-top, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #raiz { height: 100%; }
+
+body {
+  font-family: Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--tinta);
+  background: #0a1220;
+  -webkit-font-smoothing: antialiased;
+  /* Um app não faz seleção de texto por toque longo, nem realce azul no
+     toque. São as duas coisas que mais denunciam site fingindo de aplicativo. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+
+/* ── A MOLDURA ────────────────────────────────────────────────────────────────
+
+   No celular o app ocupa a tela inteira, como deve. No computador ele aparece
+   dentro de uma moldura de telefone, e isso não é enfeite: um app de celular
+   esticado em mil e quatrocentos pixels de largura não mostra o que ele é —
+   mostra um site mal feito. A moldura devolve a escala real da coisa. */
+.moldura {
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.aparelho {
+  position: relative;
+  width: 100%; height: 100%;
+  max-width: 100%;
+  background: var(--creme);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+@media (min-width: 560px) {
+  .moldura { padding: 24px; }
+  .aparelho {
+    width: 390px; height: min(844px, calc(100vh - 48px));
+    border-radius: 44px;
+    box-shadow: 0 0 0 10px #10161f, 0 0 0 12px #2a323d, 0 30px 70px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* ── A TELA ─────────────────────────────────────────────────────────────────── */
+
+.tela {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  background: var(--creme);
+}
+.tela.amarela { background: var(--amarelo); }
+.tela.marinha { background: var(--marinho); }
+
+.rolo {
+  flex: 1; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 18px 22px;
+}
+.rolo::-webkit-scrollbar { width: 0; }
+
+/* ── CABEÇALHO ──────────────────────────────────────────────────────────────── */
+
+.cabecalho {
+  padding: calc(14px + var(--seguro-cima)) 18px 12px;
+  display: flex; align-items: center; gap: 12px;
+  flex: none;
+}
+.cabecalho .voltar {
+  width: 36px; height: 36px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 12px; font-size: 19px; line-height: 1;
+  color: var(--tinta);
+}
+.cabecalho .voltar:active { background: rgb(15 45 82 / 0.07); }
+.cabecalho h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+.cabecalho .direita { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.tela.marinha .cabecalho h1,
+.tela.marinha .cabecalho .voltar { color: var(--branco); }
+
+/* ── ABAS ───────────────────────────────────────────────────────────────────── */
+
+.abas {
+  flex: none;
+  display: flex;
+  background: var(--branco);
+  border-top: 1px solid var(--linha);
+  padding-bottom: var(--seguro-baixo);
+}
+.abas.escura { background: var(--marinho); border-top-color: rgb(255 255 255 / 0.08); }
+
+.aba {
+  flex: 1;
+  /* 56px de altura garante os 44 de alvo de toque com folga, que é o mínimo
+     que o dedo acerta sem olhar. */
+  min-height: 56px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; color: var(--tinta-fraca);
+  position: relative;
+}
+.aba .icone { font-size: 19px; line-height: 1; }
+.aba .rotulo { font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; }
+.aba.ativa { color: var(--amarelo); }
+.abas.escura .aba { color: rgb(255 255 255 / 0.45); }
+.abas.escura .aba.ativa { color: var(--amarelo); }
+
+.aba .selo {
+  position: absolute; top: 6px; left: 50%; margin-left: 4px;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  background: var(--vermelho); color: #fff;
+  border-radius: 8px; font-size: 9px; font-weight: 800;
+  display: grid; place-items: center;
+}
+
+/* ── PEÇAS ──────────────────────────────────────────────────────────────────── */
+
+.cartao {
+  background: var(--branco);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 14px;
+}
+
+.botao {
+  width: 100%; min-height: 50px;
+  border-radius: 14px;
+  font-size: 15px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform 0.12s var(--curva), opacity 0.12s var(--curva);
+}
+.botao:active { transform: scale(0.975); }
+.botao.principal { background: var(--marinho); color: var(--branco); }
+.botao.amarelo { background: var(--amarelo); color: var(--marinho); }
+.botao.vazio {
+  background: var(--branco); color: var(--marinho);
+  box-shadow: inset 0 0 0 1.5px var(--linha);
+}
+.botao.fantasma { background: transparent; color: var(--tinta-media); min-height: 44px; }
+
+.etiqueta {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.2px;
+}
+.etiqueta.verde { background: rgb(23 163 74 / 0.12); color: var(--verde); }
+.etiqueta.amarela { background: rgb(255 193 7 / 0.2); color: #8a6400; }
+.etiqueta.marinha { background: rgb(15 45 82 / 0.08); color: var(--marinho); }
+.etiqueta.vermelha { background: rgb(224 65 60 / 0.1); color: var(--vermelho); }
+
+.avatar {
+  flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--marinho); color: var(--branco);
+  font-weight: 800; letter-spacing: -0.3px;
+}
+
+.estrelas { display: inline-flex; align-items: center; gap: 3px; color: var(--estrela); }
+.estrelas .nota { font-weight: 800; color: var(--tinta); font-size: 12.5px; }
+.estrelas .quantas { color: var(--tinta-fraca); font-size: 11.5px; font-weight: 600; }
+
+.campo {
+  width: 100%; min-height: 48px;
+  background: var(--branco); border-radius: 13px;
+  box-shadow: inset 0 0 0 1.5px var(--linha);
+  padding: 0 14px; font-size: 14px;
+  display: flex; align-items: center; gap: 9px;
+  color: var(--tinta);
+}
+.campo::placeholder { color: var(--tinta-fraca); }
+.campo:focus { outline: none; box-shadow: inset 0 0 0 2px var(--amarelo); }
+textarea.campo { padding: 13px 14px; min-height: 96px; resize: none; align-items: start; }
+
+.titulo-secao {
+  font-size: 14px; font-weight: 800; letter-spacing: -0.2px;
+  margin: 20px 0 10px;
+  display: flex; align-items: baseline; justify-content: space-between;
+}
+.titulo-secao .link { font-size: 12px; font-weight: 700; color: var(--amarelo); }
+
+.vazio-de-tudo {
+  text-align: center; padding: 46px 20px; color: var(--tinta-fraca);
+}
+.vazio-de-tudo .desenho { font-size: 34px; margin-bottom: 10px; }
+.vazio-de-tudo p { font-size: 13px; line-height: 1.5; }
+
+/* ── O SELETOR DE LADO ───────────────────────────────────────────────────────
+
+   Como não existe login, precisa haver um jeito de ver os dois lados. Fica
+   fixo e visível de propósito: quem abre este protótipo quer ver os dois em
+   dez segundos, e menu escondido custaria mais explicação do que o próprio
+   app. Some quando o app roda em tela cheia no celular dele. */
+.seletor {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  z-index: 90;
+  /* Embaixo, e não em cima. A primeira versão ficava no topo e cobria o "Olá,
+     Eliziana" — o seletor é andaime do protótipo, e andaime que tapa o produto
+     atrapalha justamente quem veio ver o produto. Embaixo ele fica na altura do
+     polegar e longe de qualquer cabeçalho. */
+  bottom: 18px;
+  display: flex; gap: 2px; padding: 3px;
+  background: rgb(10 18 32 / 0.85); border-radius: 999px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.35);
+}
+.seletor button {
+  padding: 7px 15px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+  color: rgb(255 255 255 / 0.55);
+}
+.seletor button.ativo { background: var(--amarelo); color: var(--marinho); }
+/* No celular ele sobe pra não cobrir a barra de abas, que é do app. */
+@media (max-width: 559px) {
+  .seletor { bottom: calc(70px + var(--seguro-baixo)); }
+}
+@media (min-width: 560px) {
+  /* No computador o aparelho encolhe um pouco pra abrir espaço embaixo, e o
+     seletor fica FORA dele — assim não sobra dúvida sobre o que é o app e o
+     que é o andaime. */
+  .aparelho { height: min(844px, calc(100vh - 110px)); }
+  .seletor { bottom: 26px; }
+}
+
+/* ── ANIMAÇÃO DE ENTRADA ────────────────────────────────────────────────────── */
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.surge { animation: surgir 0.28s var(--curva) both; }
+.surge-2 { animation: surgir 0.28s var(--curva) 0.05s both; }
+.surge-3 { animation: surgir 0.28s var(--curva) 0.1s both; }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   AS PEÇAS DAS TELAS
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+/* ── categorias ─────────────────────────────────────────────────────────────
+   Quatro por linha e não três: as oito categorias dele cabem em duas fileiras
+   sem rolagem, e ver todas de uma vez é o que faz a pessoa perceber que o app
+   cobre o problema dela. Três por linha empurraria duas pra fora da dobra. */
+.grade-categorias {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px;
+}
+.categoria {
+  background: var(--branco); border-radius: 14px; box-shadow: var(--sombra);
+  padding: 11px 4px 9px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  transition: transform 0.12s var(--curva);
+}
+.categoria:active { transform: scale(0.94); }
+.categoria .desenho { font-size: 21px; line-height: 1; }
+.categoria .nome { font-size: 9.5px; font-weight: 700; color: var(--tinta-media); }
+
+/* ── linha de profissional ──────────────────────────────────────────────────── */
+.linha-profissional {
+  width: 100%; display: flex; align-items: center; gap: 11px;
+  transition: transform 0.12s var(--curva);
+}
+.linha-profissional:active { transform: scale(0.985); }
+.nome-linha {
+  font-size: 14px; font-weight: 800; letter-spacing: -0.1px;
+  display: flex; align-items: center; gap: 5px;
+}
+.sub-linha { font-size: 11.5px; color: var(--tinta-media); margin: 1px 0 3px; }
+.verificado {
+  display: inline-grid; place-items: center;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--verde); color: #fff; font-size: 9px; font-weight: 900;
+}
+.preco { font-size: 14.5px; font-weight: 800; }
+.a-partir { font-size: 9.5px; color: var(--tinta-fraca); margin-top: -1px; }
+
+/* ── barra de ação, fixa embaixo ────────────────────────────────────────────── */
+.barra-de-acao {
+  flex: none; display: flex; gap: 9px;
+  padding: 11px 18px calc(11px + var(--seguro-baixo));
+  background: var(--branco); border-top: 1px solid var(--linha);
+}
+.tela.marinha .barra-de-acao { background: var(--marinho-fundo); border-top-color: rgb(255 255 255 / 0.08); }
+
+/* ── formulário ─────────────────────────────────────────────────────────────── */
+.rotulo-campo {
+  font-size: 12.5px; font-weight: 800; color: var(--tinta-media);
+  margin: 18px 0 8px;
+}
+.tela.marinha .rotulo-campo { color: rgb(255 255 255 / 0.6); }
+
+.escolhas { display: flex; gap: 8px; }
+.escolha {
+  flex: 1; min-height: 44px; border-radius: 12px;
+  background: var(--branco); box-shadow: inset 0 0 0 1.5px var(--linha);
+  font-size: 13px; font-weight: 700; color: var(--tinta-media);
+}
+.escolha.marcada {
+  background: var(--amarelo); color: var(--marinho);
+  box-shadow: none; font-weight: 800;
+}
+
+.opcao {
+  width: 100%; min-height: 56px; padding: 0 14px;
+  background: var(--branco); border-radius: 13px;
+  box-shadow: inset 0 0 0 1.5px var(--linha);
+  display: flex; align-items: center; gap: 11px;
+}
+.opcao.marcada { box-shadow: inset 0 0 0 2px var(--amarelo); }
+.marca-radio {
+  width: 19px; height: 19px; flex: none; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--linha);
+}
+.opcao.marcada .marca-radio {
+  box-shadow: inset 0 0 0 6px var(--amarelo);
+}
+.opcao-titulo { display: block; font-size: 13.5px; font-weight: 700; }
+.opcao-sub { display: block; font-size: 11.5px; color: var(--tinta-fraca); margin-top: 1px; }
+
+/* ── filtros ────────────────────────────────────────────────────────────────── */
+.filtros {
+  flex: none; display: flex; gap: 7px; padding: 0 18px 12px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.filtros::-webkit-scrollbar { height: 0; }
+.filtro {
+  flex: none; padding: 8px 14px; border-radius: 999px;
+  background: var(--branco); box-shadow: inset 0 0 0 1.5px var(--linha);
+  font-size: 12px; font-weight: 700; color: var(--tinta-media);
+  white-space: nowrap;
+}
+.filtro.marcado { background: var(--marinho); color: #fff; box-shadow: none; }
+.filtros.escuros .filtro {
+  background: rgb(255 255 255 / 0.07); box-shadow: none; color: rgb(255 255 255 / 0.6);
+}
+.filtros.escuros .filtro.marcado { background: var(--amarelo); color: var(--marinho); }
+
+/* ── a trilha do chamado ────────────────────────────────────────────────────── */
+.trilha { list-style: none; margin-top: 20px; position: relative; }
+.passo {
+  display: flex; gap: 13px; padding-bottom: 20px; position: relative;
+}
+/* O fio que liga um passo ao outro sai da bolinha e para antes da próxima —
+   ele é o que transforma seis itens soltos numa sequência. */
+.passo:not(:last-child)::before {
+  content: ''; position: absolute; left: 12px; top: 26px; bottom: 2px;
+  width: 2px; background: var(--linha);
+}
+.passo.feito:not(:last-child)::before { background: var(--verde); }
+.passo .bolinha {
+  width: 25px; height: 25px; flex: none; border-radius: 50%;
+  background: var(--branco); box-shadow: inset 0 0 0 2px var(--linha);
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 900; color: #fff;
+  position: relative; z-index: 1;
+}
+.passo.feito .bolinha { background: var(--verde); box-shadow: none; }
+.passo.agora .bolinha {
+  background: var(--amarelo); box-shadow: 0 0 0 5px rgb(255 193 7 / 0.22);
+  animation: pulsa 1.8s ease-in-out infinite;
+}
+@keyframes pulsa {
+  0%, 100% { box-shadow: 0 0 0 5px rgb(255 193 7 / 0.22); }
+  50% { box-shadow: 0 0 0 9px rgb(255 193 7 / 0.10); }
+}
+.passo-titulo { font-size: 13.5px; font-weight: 800; color: var(--tinta-fraca); }
+.passo-sub { font-size: 11.5px; color: var(--tinta-fraca); margin-top: 1px; }
+.passo.feito .passo-titulo, .passo.agora .passo-titulo { color: var(--tinta); }
+.passo.agora .passo-sub { color: var(--tinta-media); }
+
+/* ── conversa ───────────────────────────────────────────────────────────────── */
+.conversa { display: flex; flex-direction: column; gap: 9px; padding-top: 8px; }
+.balao { display: flex; gap: 8px; align-items: flex-end; max-width: 82%; }
+.balao.meu { align-self: flex-end; }
+.balao.dele { align-self: flex-start; }
+.balao > div { border-radius: 16px; padding: 9px 12px; }
+.balao.meu > div { background: var(--amarelo); border-bottom-right-radius: 5px; }
+.balao.dele > div { background: var(--branco); box-shadow: var(--sombra); border-bottom-left-radius: 5px; }
+.balao p { font-size: 13.5px; line-height: 1.45; }
+.balao .hora { font-size: 9.5px; color: var(--tinta-fraca); display: block; margin-top: 3px; }
+
+.linha-conversa {
+  width: 100%; display: flex; align-items: center; gap: 11px;
+  padding: 12px 0; border-bottom: 1px solid var(--linha);
+}
+.previa {
+  font-size: 12.5px; color: var(--tinta-media); margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.previa.nova { color: var(--tinta); font-weight: 700; }
+.bolha-nao-lida {
+  min-width: 20px; height: 20px; padding: 0 6px; flex: none;
+  background: var(--amarelo); color: var(--marinho);
+  border-radius: 10px; font-size: 11px; font-weight: 800;
+  display: grid; place-items: center;
+}
+
+/* ── listas de menu ─────────────────────────────────────────────────────────── */
+.lista-linhas {
+  background: var(--branco); border-radius: var(--raio);
+  box-shadow: var(--sombra); overflow: hidden;
+}
+.linha-menu {
+  width: 100%; min-height: 58px; padding: 0 14px;
+  display: flex; align-items: center; gap: 12px;
+  border-top: 1px solid var(--linha);
+}
+.linha-menu:first-child { border-top: none; }
+.linha-menu:active { background: var(--creme); }
+.linha-menu .icone { font-size: 17px; }
+.linha-menu .seta { color: var(--tinta-fraca); font-size: 18px; }
+
+/* ── prestador ──────────────────────────────────────────────────────────────── */
+.interruptor { display: flex; align-items: center; gap: 12px; }
+.chave {
+  width: 50px; height: 29px; flex: none; border-radius: 999px;
+  background: var(--linha); position: relative;
+  transition: background 0.22s var(--curva);
+}
+.chave span {
+  position: absolute; top: 3px; left: 3px;
+  width: 23px; height: 23px; border-radius: 50%;
+  background: var(--branco); box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  transition: transform 0.22s var(--curva);
+}
+.chave.ligada { background: var(--verde); }
+.chave.ligada span { transform: translateX(21px); }
+
+.ganhos {
+  width: 100%; margin-top: 11px;
+  display: flex; align-items: center; gap: 14px;
+}
+.grafico { display: flex; align-items: flex-end; gap: 4px; height: 46px; }
+.grafico i {
+  width: 7px; border-radius: 3px; background: var(--amarelo); display: block;
+}
+.grafico i:last-child { background: var(--marinho); }
+
+.atalhos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 11px; }
+.atalhos:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+.atalho {
+  background: var(--branco); border-radius: 13px; box-shadow: var(--sombra);
+  padding: 12px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; color: var(--tinta-media);
+}
+.atalho > span:first-child { font-size: 18px; }
+
+.semana {
+  flex: none; display: flex; gap: 5px; padding: 0 18px 14px;
+}
+.dia {
+  flex: 1; padding: 9px 0 8px; border-radius: 13px;
+  background: rgb(255 255 255 / 0.07);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  position: relative;
+}
+.dia .letra { font-size: 9.5px; font-weight: 700; color: rgb(255 255 255 / 0.5); }
+.dia .numero { font-size: 14px; font-weight: 800; color: #fff; }
+.dia.hoje { background: var(--amarelo); }
+.dia.hoje .letra { color: rgb(15 45 82 / 0.6); }
+.dia.hoje .numero { color: var(--marinho); }
+.dia .ponto {
+  width: 4px; height: 4px; border-radius: 50%; background: var(--amarelo);
+  position: absolute; bottom: 4px;
+}
+.dia.hoje .ponto { background: var(--marinho); }
+
+.linha-do-tempo { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.hora-bloco { display: flex; gap: 11px; align-items: flex-start; }
+.hora-bloco .hora {
+  flex: none; width: 42px; padding-top: 13px;
+  font-size: 11.5px; font-weight: 800; color: rgb(255 255 255 / 0.55);
+}
+.hora-bloco .cartao { flex: 1; }
+.hora-bloco.agora .cartao { box-shadow: 0 0 0 2px var(--amarelo), var(--sombra); }
+.hora-bloco.concluido .cartao { opacity: 0.62; }
+
+.sinal {
+  width: 30px; height: 30px; flex: none; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 900; font-size: 13px;
+  color: var(--tinta-media);
+}
+
+/* ── avaliação ──────────────────────────────────────────────────────────────── */
+.estrelas-grandes {
+  display: flex; justify-content: center; gap: 9px; margin: 22px 0 4px;
+}
+.estrelas-grandes button {
+  font-size: 38px; line-height: 1; color: var(--linha);
+  transition: transform 0.15s var(--curva), color 0.15s var(--curva);
+}
+.estrelas-grandes button.cheia { color: var(--estrela); }
+.estrelas-grandes button:active { transform: scale(1.2); }
+
+.elogios {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 16px;
+}
+.elogio {
+  padding: 9px 14px; border-radius: 999px;
+  background: var(--branco); box-shadow: inset 0 0 0 1.5px var(--linha);
+  font-size: 12.5px; font-weight: 700; color: var(--tinta-media);
+}
+.elogio.marcado {
+  background: var(--amarelo); color: var(--marinho); box-shadow: none; font-weight: 800;
+}
+
+/* Nas telas marinhas o texto solto precisa clarear, senão some no fundo. */
+.tela.marinha .titulo-secao { color: #fff; }
+.tela.marinha .vazio-de-tudo { color: rgb(255 255 255 / 0.55); }
