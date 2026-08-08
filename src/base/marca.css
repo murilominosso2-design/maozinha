@@ -256,6 +256,10 @@ textarea.campo { padding: 13px 14px; min-height: 96px; resize: none; align-items
 /* No celular ele sobe pra não cobrir a barra de abas, que é do app. */
 @media (max-width: 559px) {
   .seletor { bottom: calc(70px + var(--seguro-baixo)); }
+  /* O seletor é fixed, então não empurra o conteúdo como a barra de abas
+     empurra — sem essa folga, o fim de qualquer lista rolada (os últimos
+     profissionais, o fim de uma conversa) fica escondido atrás do andaime. */
+  .rolo { padding-bottom: calc(117px + var(--seguro-baixo)); }
 }
 @media (min-width: 560px) {
   /* No computador o aparelho encolhe um pouco pra abrir espaço embaixo, e o
